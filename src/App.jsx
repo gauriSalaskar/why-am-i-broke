@@ -24,30 +24,42 @@ const Layout = ({ children }) => {
   }, [darkMode])
 
   return (
-    <div className={`flex h-screen overflow-hidden ${darkMode ? 'bg-slate-950' : 'bg-slate-100'}`}>
-      <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+    <div className="flex h-screen overflow-hidden" style={{ backgroundColor: 'var(--bg-primary)' }}>
+      <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} darkMode={darkMode} />
 
       <div className="flex-1 flex flex-col overflow-hidden">
-        <header className={`flex items-center justify-between px-5 py-4 border-b ${darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'} md:hidden`}>
+        {/* Mobile header */}
+        <header className="flex items-center justify-between px-5 py-4 border-b md:hidden"
+          style={{ backgroundColor: 'var(--header-bg)', borderColor: 'var(--border-color)' }}>
           <button
             onClick={() => setSidebarOpen(true)}
-            className={`p-2 rounded-xl transition-colors ${darkMode ? 'text-slate-400 hover:text-white hover:bg-slate-800' : 'text-slate-600 hover:bg-slate-100'}`}
+            className="p-2 rounded-xl transition-colors"
+            style={{ color: 'var(--text-secondary)' }}
           >
             <Menu className="w-5 h-5" />
           </button>
-          <span className="text-sm font-bold text-white">Why am I Broke?? 💸</span>
+          <span className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>
+            Why am I Broke?? 💸
+          </span>
           <button
             onClick={() => setDarkMode(!darkMode)}
-            className={`p-2 rounded-xl transition-colors ${darkMode ? 'text-slate-400 hover:text-white hover:bg-slate-800' : 'text-slate-600 hover:bg-slate-100'}`}
+            className="p-2 rounded-xl transition-colors"
+            style={{ color: 'var(--text-secondary)' }}
           >
             {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </button>
         </header>
 
+        {/* Desktop dark mode toggle */}
         <div className="hidden md:flex justify-end px-6 pt-4">
           <button
             onClick={() => setDarkMode(!darkMode)}
-            className={`p-2 rounded-xl transition-all ${darkMode ? 'text-slate-400 hover:text-white hover:bg-slate-800' : 'text-slate-600 hover:bg-slate-200'}`}
+            className="p-2 rounded-xl transition-all border"
+            style={{
+              color: 'var(--text-secondary)',
+              borderColor: 'var(--border-color)',
+              backgroundColor: 'var(--bg-card)'
+            }}
             title="Toggle dark mode"
           >
             {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
@@ -69,26 +81,10 @@ function App() {
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
-          <Route path="/" element={
-            <ProtectedRoute>
-              <Layout><Dashboard /></Layout>
-            </ProtectedRoute>
-          } />
-          <Route path="/transactions" element={
-            <ProtectedRoute>
-              <Layout><Transactions /></Layout>
-            </ProtectedRoute>
-          } />
-          <Route path="/reports" element={
-            <ProtectedRoute>
-              <Layout><Reports /></Layout>
-            </ProtectedRoute>
-          } />
-          <Route path="/settings" element={
-            <ProtectedRoute>
-              <Layout><Settings /></Layout>
-            </ProtectedRoute>
-          } />
+          <Route path="/" element={<ProtectedRoute><Layout><Dashboard /></Layout></ProtectedRoute>} />
+          <Route path="/transactions" element={<ProtectedRoute><Layout><Transactions /></Layout></ProtectedRoute>} />
+          <Route path="/reports" element={<ProtectedRoute><Layout><Reports /></Layout></ProtectedRoute>} />
+          <Route path="/settings" element={<ProtectedRoute><Layout><Settings /></Layout></ProtectedRoute>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>

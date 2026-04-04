@@ -10,16 +10,14 @@ const CURRENCIES = [
   { code: 'GBP', label: '£ British Pound' },
 ]
 
+const cardStyle = { backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: '1rem' }
+const inputStyle = { backgroundColor: 'var(--bg-input)', border: '1px solid var(--border-color)', color: 'var(--text-primary)', borderRadius: '0.75rem', padding: '0.625rem 1rem', fontSize: '0.875rem', width: '100%', outline: 'none' }
+
 const Toast = ({ message, type, onClose }) => {
-  useEffect(() => {
-    const t = setTimeout(onClose, 3500)
-    return () => clearTimeout(t)
-  }, [onClose])
+  useEffect(() => { const t = setTimeout(onClose, 3500); return () => clearTimeout(t) }, [onClose])
   return (
-    <div className={`fixed bottom-6 right-6 z-50 px-5 py-3 rounded-2xl shadow-xl text-sm font-medium
-      ${type === 'success' ? 'bg-violet-600 text-white' : 'bg-red-600 text-white'}`}>
-      {message}
-    </div>
+    <div className={`fixed bottom-6 right-6 z-50 px-5 py-3 rounded-2xl shadow-xl text-sm font-medium text-white
+      ${type === 'success' ? 'bg-violet-600' : 'bg-red-500'}`}>{message}</div>
   )
 }
 
@@ -41,14 +39,8 @@ const Settings = () => {
       supabase.from('settings').select('*').eq('user_id', user.id).single(),
       supabase.from('budgets').select('*').eq('user_id', user.id).order('created_at', { ascending: false }).limit(1)
     ])
-    if (settingsRes.data) {
-      setDisplayName(settingsRes.data.display_name || '')
-      setCurrency(settingsRes.data.currency || 'INR')
-    }
-    if (budgetRes.data?.[0]) {
-      setBudget(budgetRes.data[0].amount || '')
-      setBudgetId(budgetRes.data[0].id)
-    }
+    if (settingsRes.data) { setDisplayName(settingsRes.data.display_name || ''); setCurrency(settingsRes.data.currency || 'INR') }
+    if (budgetRes.data?.[0]) { setBudget(budgetRes.data[0].amount || ''); setBudgetId(budgetRes.data[0].id) }
     setLoading(false)
   }, [user.id])
 
@@ -56,8 +48,7 @@ const Settings = () => {
 
   const handleSaveProfile = async () => {
     setSaving(true)
-    const { error } = await supabase.from('settings')
-      .upsert({ user_id: user.id, display_name: displayName, currency }, { onConflict: 'user_id' })
+    const { error } = await supabase.from('settings').upsert({ user_id: user.id, display_name: displayName, currency }, { onConflict: 'user_id' })
     setSaving(false)
     if (error) showToast('Failed to save 😬', 'error')
     else showToast('Settings saved! Now go save some money too 😂')
@@ -66,12 +57,8 @@ const Settings = () => {
   const handleSaveBudget = async () => {
     setSaving(true)
     const amount = Number(budget) || 0
-    if (budgetId) {
-      await supabase.from('budgets').update({ amount }).eq('id', budgetId)
-    } else {
-      const { data } = await supabase.from('budgets').insert({ user_id: user.id, amount }).select().single()
-      if (data) setBudgetId(data.id)
-    }
+    if (budgetId) { await supabase.from('budgets').update({ amount }).eq('id', budgetId) }
+    else { const { data } = await supabase.from('budgets').insert({ user_id: user.id, amount }).select().single(); if (data) setBudgetId(data.id) }
     setSaving(false)
     showToast('Budget updated! Try to stick to it 🤞')
   }
@@ -80,109 +67,69 @@ const Settings = () => {
     if (!budgetId) return
     setSaving(true)
     await supabase.from('budgets').delete().eq('id', budgetId)
-    setBudget('')
-    setBudgetId(null)
-    setSaving(false)
+    setBudget(''); setBudgetId(null); setSaving(false)
     showToast('Budget removed. Living dangerously 😎')
   }
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <Loader2 className="w-8 h-8 animate-spin text-violet-500" />
-      </div>
-    )
-  }
+  if (loading) return <div className="flex items-center justify-center h-64"><Loader2 className="w-8 h-8 animate-spin text-violet-500" /></div>
+
+  const labelStyle = { display: 'block', fontSize: '0.75rem', marginBottom: '0.375rem', color: 'var(--text-muted)' }
 
   return (
     <div className="space-y-6 max-w-2xl">
       {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
 
       <div>
-        <h1 className="text-2xl font-bold text-white">Settings ⚙️</h1>
-        <p className="text-slate-400 text-sm mt-0.5">Customize your broke experience</p>
+        <h1 className="text-2xl font-bold" style={{ color: 'var(--text-primary)' }}>Settings ⚙️</h1>
+        <p className="text-sm mt-0.5" style={{ color: 'var(--text-muted)' }}>Customize your broke experience</p>
       </div>
 
-      <div className="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-5 space-y-4">
-        <h2 className="text-sm font-semibold text-white">Profile</h2>
-
+      <div style={cardStyle} className="p-5 shadow-sm space-y-4">
+        <h2 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>Profile</h2>
         <div>
-          <label className="block text-xs text-slate-400 mb-1.5">Display Name</label>
-          <input
-            type="text"
-            value={displayName}
-            onChange={e => setDisplayName(e.target.value)}
-            placeholder="Broke McBrokeface"
-            className="w-full bg-slate-700 border border-slate-600 text-white rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500/20 transition-all placeholder-slate-500"
-          />
+          <label style={labelStyle}>Display Name</label>
+          <input type="text" value={displayName} onChange={e => setDisplayName(e.target.value)}
+            placeholder="Broke McBrokeface" style={inputStyle} />
         </div>
-
         <div>
-          <label className="block text-xs text-slate-400 mb-1.5">Currency</label>
-          <select
-            value={currency}
-            onChange={e => setCurrency(e.target.value)}
-            className="w-full bg-slate-700 border border-slate-600 text-white rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-violet-500 transition-all"
-          >
-            {CURRENCIES.map(c => (
-              <option key={c.code} value={c.code}>{c.label}</option>
-            ))}
+          <label style={labelStyle}>Currency</label>
+          <select value={currency} onChange={e => setCurrency(e.target.value)} style={inputStyle}>
+            {CURRENCIES.map(c => <option key={c.code} value={c.code}>{c.label}</option>)}
           </select>
         </div>
-
-        <button
-          onClick={handleSaveProfile}
-          disabled={saving}
-          className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-violet-600 to-blue-600 hover:from-violet-500 hover:to-blue-500 text-white rounded-xl text-sm font-medium transition-all shadow-lg shadow-violet-500/20 disabled:opacity-50"
-        >
-          <Save className="w-4 h-4" />
-          Save Profile
+        <button onClick={handleSaveProfile} disabled={saving}
+          className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-violet-600 to-blue-600 hover:from-violet-500 hover:to-blue-500 text-white rounded-xl text-sm font-medium transition-all shadow-lg shadow-violet-500/20 disabled:opacity-50">
+          <Save className="w-4 h-4" /> Save Profile
         </button>
       </div>
 
-      <div className="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-5 space-y-4">
-        <h2 className="text-sm font-semibold text-white">Monthly Budget</h2>
-        <p className="text-xs text-slate-500">Set a spending limit to get alerts when you're about to go broke (again)</p>
-
+      <div style={cardStyle} className="p-5 shadow-sm space-y-4">
+        <h2 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>Monthly Budget</h2>
+        <p className="text-xs" style={{ color: 'var(--text-muted)' }}>Set a spending limit to get alerts when you're about to go broke (again)</p>
         <div>
-          <label className="block text-xs text-slate-400 mb-1.5">Budget Amount</label>
-          <input
-            type="number"
-            value={budget}
-            onChange={e => setBudget(e.target.value)}
-            placeholder="e.g. 50000"
-            min="0"
-            step="100"
-            className="w-full bg-slate-700 border border-slate-600 text-white rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500/20 transition-all placeholder-slate-500"
-          />
+          <label style={labelStyle}>Budget Amount</label>
+          <input type="number" value={budget} onChange={e => setBudget(e.target.value)}
+            placeholder="e.g. 50000" min="0" step="100" style={inputStyle} />
         </div>
-
         <div className="flex gap-3">
-          <button
-            onClick={handleSaveBudget}
-            disabled={saving}
-            className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-violet-600 to-blue-600 hover:from-violet-500 hover:to-blue-500 text-white rounded-xl text-sm font-medium transition-all shadow-lg shadow-violet-500/20 disabled:opacity-50"
-          >
-            <Save className="w-4 h-4" />
-            Save Budget
+          <button onClick={handleSaveBudget} disabled={saving}
+            className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-violet-600 to-blue-600 hover:from-violet-500 hover:to-blue-500 text-white rounded-xl text-sm font-medium transition-all shadow-lg shadow-violet-500/20 disabled:opacity-50">
+            <Save className="w-4 h-4" /> Save Budget
           </button>
           {budgetId && (
-            <button
-              onClick={handleRemoveBudget}
-              disabled={saving}
-              className="flex items-center gap-2 px-4 py-2.5 bg-red-500/10 border border-red-500/30 text-red-400 hover:bg-red-500/20 rounded-xl text-sm font-medium transition-all disabled:opacity-50"
-            >
-              <Trash2 className="w-4 h-4" />
-              Remove Budget
+            <button onClick={handleRemoveBudget} disabled={saving}
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all disabled:opacity-50"
+              style={{ backgroundColor: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', color: '#ef4444' }}>
+              <Trash2 className="w-4 h-4" /> Remove Budget
             </button>
           )}
         </div>
       </div>
 
-      <div className="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-5">
-        <h2 className="text-sm font-semibold text-white mb-2">Account</h2>
-        <p className="text-xs text-slate-500 mb-1">Signed in as</p>
-        <p className="text-sm text-slate-300">{user?.email}</p>
+      <div style={cardStyle} className="p-5 shadow-sm">
+        <h2 className="text-sm font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>Account</h2>
+        <p className="text-xs mb-1" style={{ color: 'var(--text-muted)' }}>Signed in as</p>
+        <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>{user?.email}</p>
       </div>
     </div>
   )
