@@ -3,6 +3,13 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import { Search, Download, Edit2, Trash2, X, Loader2, Filter } from 'lucide-react'
 
+const CATEGORY_ICONS = {
+  Food: "🍔", Transport: "🚗", Shopping: "🛍️", Bills: "💡",
+  Health: "💊", Education: "📚", Entertainment: "🎮", Rent: "🏠",
+  Salary: "💼", Freelance: "💻", Investment: "📈", Business: "🏢",
+  Gift: "🎁", Other: "💰"
+}
+
 const INCOME_CATEGORIES = ['Salary', 'Freelance', 'Investment', 'Business', 'Gift', 'Other']
 const EXPENSE_CATEGORIES = ['Food', 'Transport', 'Shopping', 'Bills', 'Health', 'Education', 'Entertainment', 'Rent', 'Other']
 const ALL_CATEGORIES = [...new Set([...INCOME_CATEGORIES, ...EXPENSE_CATEGORIES])]
@@ -56,7 +63,7 @@ const EditModal = ({ tx, currency, onClose, onSave }) => {
             <div>
               <label style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'block', marginBottom: 4 }}>Category</label>
               <select value={form.category} onChange={e => setForm(p => ({ ...p, category: e.target.value }))} style={inputStyle}>
-                {categories.map(c => <option key={c} value={c}>{c}</option>)}
+                {categories.map(c => <option key={c} value={c}>{CATEGORY_ICONS[c]} {c}</option>)}
               </select>
             </div>
             <div>
@@ -207,7 +214,7 @@ const Transactions = () => {
                 }}>
                 <div className="w-9 h-9 rounded-xl flex items-center justify-center text-xs font-bold flex-shrink-0"
                   style={{ backgroundColor: tx.type === 'income' ? 'rgba(16,185,129,0.15)' : 'rgba(239,68,68,0.15)', color: tx.type === 'income' ? '#10b981' : '#ef4444' }}>
-                  {tx.category[0]}
+                  {CATEGORY_ICONS[tx.category] || "💰"}
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>{tx.category}</p>
